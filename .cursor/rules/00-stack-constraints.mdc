@@ -1,0 +1,11 @@
+---
+description: Signal Lab stack constraints and repo boundaries
+alwaysApply: true
+---
+- Keep the repository shape predictable: `apps/frontend`, `apps/backend`, `prisma`, `docker`, `.cursor`, `prds`.
+- Frontend stack is fixed: Next.js App Router, Tailwind CSS, shadcn/ui, TanStack Query, React Hook Form.
+- Backend stack is fixed: NestJS with TypeScript strict mode.
+- Data stack is fixed: PostgreSQL 16 plus Prisma. Do not add another ORM or raw SQL migrations unless there is no Prisma alternative.
+- Observability stack is fixed: Prometheus, Grafana, Loki, Promtail, Sentry. Do not replace them with other vendors.
+- Package manager is `npm`, not `pnpm`, `yarn`, or `bun`.
+- Prefer repo-scoped changes. Do not introduce global machine assumptions unless the task explicitly requires them.

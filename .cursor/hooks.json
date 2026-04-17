@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeSubmitPrompt": [
+      {
+        "command": "node .cursor/hooks/context-reminders.mjs"
+      }
+    ],
+    "beforeShellCommand": [
+      {
+        "command": "node .cursor/hooks/guard-shell-command.mjs"
+      }
+    ]
+  }
+}

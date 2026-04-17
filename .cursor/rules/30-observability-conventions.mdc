@@ -1,0 +1,16 @@
+---
+description: Metrics, logs, Loki labels, and Sentry conventions
+alwaysApply: true
+---
+- Metrics naming must stay explicit and Prometheus-friendly:
+  - `scenario_runs_total`
+  - `scenario_run_duration_seconds`
+  - `http_requests_total`
+- Every new backend endpoint that changes behaviour must answer three questions:
+  - What metric changes?
+  - What structured log line is emitted?
+  - Should Sentry receive a breadcrumb or exception?
+- Scenario logs must be JSON and include `scenarioType`, `scenarioId`, `duration`, and `error` when relevant.
+- Loki queries should work with `{app="signal-lab"}` and, when possible, filter further by `scenarioType`.
+- Sentry is configured through env only. Never hardcode a DSN.
+- Grafana dashboards must show useful signals, not decorative demo charts.

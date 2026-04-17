@@ -1,0 +1,121 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: signal_lab
+      POSTGRES_USER: signal_lab
+      POSTGRES_PASSWORD: signal_lab
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U signal_lab -d signal_lab"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/node.Dockerfile
+    working_dir: /workspace
+    command: >
+      sh -lc "npm run prisma:generate &&
+      npm run prisma:migrate:deploy &&
+      npm run start:dev --workspace backend"
+    environment:
+      NODE_ENV: development
+      CHOKIDAR_USEPOLLING: "true"
+      BACKEND_PORT: 3001
+      DATABASE_URL: postgresql://signal_lab:signal_lab@postgres:5432/signal_lab?schema=public
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-local}
+      SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-1.0}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${BACKEND_PORT:-3001}:3001"
+    volumes:
+      - .:/workspace
+      - root-node-modules:/workspace/node_modules
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/node.Dockerfile
+    working_dir: /workspace
+    command: >
+      sh -lc "npm run dev --workspace frontend -- --hostname 0.0.0.0 --port 3000"
+    environment:
+      NODE_ENV: development
+      WATCHPACK_POLLING: "true"
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:${BACKEND_PORT:-3001}
+      NEXT_PUBLIC_GRAFANA_URL: http://localhost:${GRAFANA_PORT:-3100}
+      NEXT_PUBLIC_LOKI_QUERY: '{app="signal-lab"}'
+    depends_on:
+      - backend
+      - grafana
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    volumes:
+      - .:/workspace
+      - root-node-modules:/workspace/node_modules
+      - frontend-next-cache:/workspace/apps/frontend/.next
+
+  prometheus:
+    image: prom/prometheus:latest
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+    depends_on:
+      - backend
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+
+  loki:
+    image: grafana/loki:latest
+    command:
+      - -config.file=/etc/loki/loki-config.yml
+    volumes:
+      - ./docker/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - loki-data:/loki
+
+  promtail:
+    image: grafana/promtail:latest
+    command:
+      - -config.file=/etc/promtail/promtail-config.yml
+    depends_on:
+      - loki
+    volumes:
+      - ./docker/promtail/promtail-config.yml:/etc/promtail/promtail-config.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  grafana:
+    image: grafana/grafana:latest
+    depends_on:
+      - prometheus
+      - loki
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - "${GRAFANA_PORT:-3100}:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./docker/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./docker/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./docker/grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+volumes:
+  frontend-next-cache:
+  grafana-data:
+  loki-data:
+  postgres-data:
+  prometheus-data:
+  root-node-modules:

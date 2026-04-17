@@ -1,0 +1,12 @@
+---
+description: Prisma schema and migration rules
+globs:
+  - prisma/**/*
+  - apps/backend/src/**/*prisma*
+---
+- The source of truth for the schema is `prisma/schema.prisma`.
+- Every schema change must be accompanied by a new folder in `prisma/migrations/`.
+- Use Prisma Client from `@prisma/client`; do not add a second data access layer.
+- Prefer nullable columns over ad-hoc JSON blobs when a field deserves first-class semantics. Use `metadata` only for truly optional scenario extras.
+- Keep identifiers stable and string-based unless the task requires a numeric key.
+- If a change touches `ScenarioRun`, verify the frontend history list and observability docs still match the stored fields.

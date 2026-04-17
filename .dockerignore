@@ -1,0 +1,10 @@
+.git
+.next
+dist
+coverage
+node_modules
+apps/*/node_modules
+apps/*/.next
+apps/*/dist
+npm-debug.log
+.execution

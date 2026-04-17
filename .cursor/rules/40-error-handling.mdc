@@ -1,0 +1,9 @@
+---
+description: Backend and frontend error handling expectations
+alwaysApply: true
+---
+- Backend errors must resolve to explicit HTTP status codes and JSON responses with `statusCode`, `message`, `path`, and `timestamp`.
+- Use Nest exceptions for expected failures such as validation or domain rejections.
+- Unexpected backend failures should be logged and surfaced to Sentry when configured.
+- Frontend mutations must surface failures to the user with a toast or a clearly visible message.
+- Do not swallow errors. If a failure is intentionally demoed, preserve the signal in database state, logs, and metrics.

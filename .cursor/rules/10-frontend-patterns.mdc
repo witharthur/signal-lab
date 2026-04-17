@@ -1,0 +1,11 @@
+---
+description: Frontend implementation patterns for apps/frontend
+globs:
+  - apps/frontend/**/*
+---
+- Build all user-facing pages in Russian, but keep code symbols, file names, component names, and API fields in English.
+- Use React Hook Form for forms and TanStack Query for server state. Do not replace them with local fetch state, SWR, Redux, or Zustand for API flows.
+- Reuse or extend shadcn/ui components under `apps/frontend/components/ui`.
+- Keep API contracts in `apps/frontend/lib/api.ts` and `apps/frontend/lib/types.ts`.
+- Prefer composable client components over large monoliths. Keep server components thin unless SSR is required.
+- When linking to observability surfaces, prefer `http://localhost:3001/metrics`, `http://localhost:3100`, and `/grafana`.

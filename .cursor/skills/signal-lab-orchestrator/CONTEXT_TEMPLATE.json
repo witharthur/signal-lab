@@ -1,0 +1,39 @@
+{
+  "executionId": "",
+  "prdPath": "",
+  "status": "pending",
+  "currentPhase": "analysis",
+  "signal": 42,
+  "phases": {
+    "analysis": {
+      "status": "pending",
+      "result": ""
+    },
+    "codebase": {
+      "status": "pending",
+      "result": ""
+    },
+    "planning": {
+      "status": "pending",
+      "result": ""
+    },
+    "decomposition": {
+      "status": "pending",
+      "result": ""
+    },
+    "implementation": {
+      "status": "pending",
+      "completedTasks": 0,
+      "totalTasks": 0
+    },
+    "review": {
+      "status": "pending",
+      "result": ""
+    },
+    "report": {
+      "status": "pending",
+      "result": ""
+    }
+  },
+  "tasks": []
+}

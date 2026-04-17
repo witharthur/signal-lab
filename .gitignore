@@ -1,0 +1,17 @@
+.env
+.env.local
+.DS_Store
+node_modules
+dist
+.next
+coverage
+*.log
+apps/*/node_modules
+apps/*/.next
+apps/*/dist
+apps/*/coverage
+apps/*/.swc
+apps/*/.turbo
+prisma/dev.db
+.execution/*
+!.execution/.gitkeep

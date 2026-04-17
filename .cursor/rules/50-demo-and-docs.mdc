@@ -1,0 +1,9 @@
+---
+description: Keep the repo interview-ready and demo-friendly
+alwaysApply: true
+---
+- Assume the interviewer validates the solution in 15 minutes from a clean clone.
+- Prefer one-command startup paths and documented verification steps.
+- Whenever behaviour changes, update the relevant part of `README.md`, `SUBMISSION_CHECKLIST.md`, and the `.cursor` docs if the AI layer is affected.
+- Keep examples concrete: use the real localhost ports and real scenario names from Signal Lab.
+- If something cannot be fully automated, document the exact manual step and why it exists.
